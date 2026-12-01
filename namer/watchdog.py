@@ -166,12 +166,19 @@ class MovieWatcher:
     """
 
     def enqueue_work(self, command: Command):
-        queue_items = list(self.__command_queue.queue)
-        items = list(map(lambda x: x.get_command_target(), filter(lambda i: i is not None, queue_items)))
-        if not self.__stopped and command.get_command_target() not in items or command is None:
-            self.__command_queue.put(command)
-        else:
+        if command is None:
+            raise ValueError('Command cannot be None')
+
+        if self.__stopped:
             raise RuntimeError('Command not added to work queue, server is stopping')
+
+        queue_items = list(self.__command_queue.queue)
+        items = [item.get_command_target() for item in queue_items if item is not None]
+
+        if command.get_command_target() in items:
+            return
+
+        self.__command_queue.put(command)
 
     def __processing_thread(self):
         while True:
@@ -236,7 +243,7 @@ class MovieWatcher:
             time.sleep(0.2)
             tries += 1
 
-        if not self.get_web_port:
+        if self.__namer_config.web and self.get_web_port() is None:
             raise RuntimeError('application did not get assigned a port within 4 seconds.')
 
         return self
