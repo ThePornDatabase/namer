@@ -31,7 +31,7 @@ jobs:
       - name: Install poetry
         uses: abatilo/actions-poetry@v4
         with:
-          poetry-version: '2.4.0'
+          poetry-version: '2.5.2'
 
       - name: Install Go
         uses: actions/setup-go@v6
@@ -52,13 +52,13 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 11
+          version: 12
 
       - name: Install Node
         uses: actions/setup-node@v6
         with:
           cache: 'pnpm'
-          node-version: '24'
+          node-version: '26'
 
       - name: Install Poetry Dependencies
         run: poetry install
@@ -102,17 +102,17 @@ jobs:
       - name: Install poetry
         uses: abatilo/actions-poetry@v4
         with:
-          poetry-version: '2.4.0'
+          poetry-version: '2.5.2'
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 11
+          version: 12
 
       - name: Install Node
         uses: actions/setup-node@v6
         with:
           cache: 'pnpm'
-          node-version: '24'
+          node-version: '26'
 
       - name: Install Poetry Dependencies
         run: poetry install
@@ -169,7 +169,7 @@ jobs:
       - name: install poetry
         uses: abatilo/actions-poetry@v4
         with:
-          poetry-version: '2.4.0'
+          poetry-version: '2.5.2'
 
       - name: create tag from pyproject version on change.
         id: auto-tag
@@ -214,7 +214,7 @@ jobs:
       - name: Install poetry
         uses: abatilo/actions-poetry@v4
         with:
-          poetry-version: '2.4.0'
+          poetry-version: '2.5.2'
 
       - name: Install Go
         uses: actions/setup-go@v6
@@ -235,12 +235,12 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 11
+          version: 12
 
       - uses: actions/setup-node@v6
         with:
           cache: 'pnpm'
-          node-version: '24'
+          node-version: '26'
 
       - name: Intall Poetry Dependencies
         run: poetry install

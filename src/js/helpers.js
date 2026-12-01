@@ -1,5 +1,6 @@
 import $ from 'jquery'
 import { Tooltip } from 'bootstrap'
+import DataTable from "datatables.net"
 
 export class Helpers {
   static #table
@@ -36,7 +37,7 @@ export class Helpers {
   }
 
   static setTableSort (selector, tableButtons) {
-    Helpers.#table = $(selector).children('table').DataTable({
+    Helpers.#table = new DataTable($(selector).children('table'), {
       stateSave: true,
       stateSaveCallback: function (settings, data) {
         localStorage.setItem('DataTables_' + settings.sInstance, JSON.stringify(data))
