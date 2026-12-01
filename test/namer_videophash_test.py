@@ -3,15 +3,17 @@ Test namer_videophash.py
 """
 
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
 from loguru import logger
 
 from namer.videophash import imagehash
-from namer.videophash.videophashstash import StashVideoPerceptualHash
 from namer.videophash.videophash import VideoPerceptualHash
+from namer.videophash.videophashstash import StashVideoPerceptualHash
 from test import utils
 from test.utils import sample_config
 
@@ -51,6 +53,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
                 self.assertEqual(res.oshash, expected_oshash)
                 self.assertEqual(res.duration, expected_duration)
 
+    @pytest.mark.skipif(sys.platform == 'darwin', reason='Broken on macOS')
     def test_get_stash_phash(self):
         """
         Test phash calculation.

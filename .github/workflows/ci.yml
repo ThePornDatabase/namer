@@ -65,20 +65,7 @@ jobs:
         run: poetry install
 
       - name: Build All
-        shell: bash
-        run: |
-          echo "RUNNER_OS=$RUNNER_OS"
-          echo "PATH=$PATH"
-
-          echo "brew prefix: $(brew --prefix)"
-          echo "ffmpeg location: $(command -v ffmpeg || echo NOT FOUND)"
-
-          ls -l "$(brew --prefix)/bin/ffmpeg"
-          ffmpeg -version
-
-          poetry run python -c "import os, shutil; print('Python PATH:', os.environ.get('PATH')); print('Python ffmpeg:', shutil.which('ffmpeg'))"
-
-          poetry run poe build_all
+        run: poetry run poe build_all
 
   coverage:
     runs-on: ubuntu-latest
