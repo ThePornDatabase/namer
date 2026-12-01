@@ -1,5 +1,5 @@
 from time import sleep
-from typing import Generic, List, Optional, TypeVar
+from typing import List, Optional, TypeVar
 
 from assertpy import assert_that, fail
 from assertpy.assertpy import AssertionBuilder
@@ -12,7 +12,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 T = TypeVar('T')
 
 
-class Assertion(Generic[T], AssertionBuilder):
+class Assertion(AssertionBuilder):
     def __init__(self, page_object: T, target):
         self.target = target
         self.page_object: T = page_object
