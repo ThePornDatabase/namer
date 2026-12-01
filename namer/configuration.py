@@ -13,10 +13,10 @@ from typing import Dict, List, Optional, Pattern, Sequence
 
 import orjson
 from configupdater import ConfigUpdater
-from requests_cache import CachedSession
 
 from namer import database
 from namer.ffmpeg import FFMpeg
+from namer.http import CachedLimiterSession
 from namer.videophash.videophash import VideoPerceptualHash
 from namer.videophash.videophashstash import StashVideoPerceptualHash
 
@@ -476,7 +476,7 @@ class NamerConfig:
     URL to send HTTP POST notification to when a file is successfully renamed
     """
 
-    cache_session: Optional[CachedSession] = None
+    cache_session: Optional[CachedLimiterSession] = None
     """
     If use_requests_cache is true this http.session will be constructed and used for requests to TPDB.
     """
