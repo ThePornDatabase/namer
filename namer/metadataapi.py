@@ -29,7 +29,7 @@ from namer.configuration_utils import default_config, verify_configuration
 from namer.fileinfo import FileInfo
 from namer.http import Http, RequestType
 from namer.name_formatter import PartialFormatter
-from namer.videophash import imagehash, PerceptualHash
+from namer.videophash import PerceptualHash, imagehash
 
 DEFAULT_BACKGROUNDS = [
     'https://cdn.theporndb.net/images/scene/default_1.png',

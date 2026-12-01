@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Union
 
-from namer.videophash.imagehash import hex_to_hash, ImageHash
+from namer.videophash.imagehash import ImageHash, hex_to_hash
 
 __all__ = ['PerceptualHash', 'return_perceptual_hash', 'ImageHash']
 

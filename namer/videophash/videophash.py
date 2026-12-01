@@ -1,5 +1,5 @@
 import concurrent.futures
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional
@@ -9,7 +9,7 @@ from loguru import logger
 from PIL import Image
 
 from namer.ffmpeg import FFMpeg
-from namer.videophash import imagehash, PerceptualHash, return_perceptual_hash
+from namer.videophash import PerceptualHash, imagehash, return_perceptual_hash
 
 
 class VideoPerceptualHash:

@@ -12,7 +12,7 @@ from typing import Any, List, Optional, Union
 import numpy
 import orjson
 from flask import Blueprint, Flask
-from flask.json.provider import _default, JSONProvider
+from flask.json.provider import JSONProvider, _default
 from flask_compress import Compress
 from loguru import logger
 from waitress import create_server
