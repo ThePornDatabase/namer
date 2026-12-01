@@ -67,8 +67,7 @@ class WebhookTest(unittest.TestCase):
             mock_post.assert_called_once()
             # Verify payload structure
             args, kwargs = mock_post.call_args
-            self.assertEqual(args[0], 'POST')
-            self.assertEqual(args[1], 'http://example.com/webhook')
+            self.assertEqual(args[0], 'http://example.com/webhook')
             self.assertEqual(kwargs['data'].decode('UTF-8'), json.dumps({'target_movie_file': str(Path('/some/path/movie.mp4'))}, separators=(',', ':')))
 
     def test_webhook_failure(self):
