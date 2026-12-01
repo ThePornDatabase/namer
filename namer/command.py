@@ -113,7 +113,7 @@ def write_log_file(movie_file: Optional[Path], match_attempts: Optional[Comparis
                     del result.looked_up.original_query
                     del result.looked_up.original_response
 
-            json_out = jsonpickle.encode(match_attempts, separators=(',', ':'))
+            json_out = jsonpickle.encode(match_attempts, separators=(',', ':'), keys=False)
             if json_out:
                 json_out = json_out.encode('UTF-8')
                 json_out = gzip.compress(json_out)
