@@ -17,7 +17,7 @@ from typing import Optional
 
 import schedule
 from loguru import logger
-from watchdog.events import EVENT_TYPE_MODIFIED, EVENT_TYPE_MOVED, FileSystemEvent, PatternMatchingEventHandler
+from watchdog.events import FileAttribEvent, FileModifiedEvent, FileSystemEvent, FileSystemMovedEvent, PatternMatchingEventHandler
 from watchdog.observers.polling import PollingObserver
 
 from namer.command import Command, gather_target_files_from_dir, is_interesting_movie, make_command_relative_to, move_command_files
@@ -115,37 +115,53 @@ class MovieEventHandler(PatternMatchingEventHandler):
     __command_queue: Queue
 
     def __init__(self, namer_config: NamerConfig, enqueue_work_fn, command_queue: Queue):
-        super().__init__(patterns=['*.*'], case_sensitive=is_fs_case_sensitive(), ignore_directories=True, ignore_patterns=None)
+        super().__init__(patterns=['**/*.*'], case_sensitive=is_fs_case_sensitive(), ignore_directories=True, ignore_patterns=None)
         self.__namer_config = namer_config
         self.__enqueue_work_fn = enqueue_work_fn
         self.__command_queue = command_queue
 
     def on_any_event(self, event: FileSystemEvent):
-        file_path = None
-        if event.event_type == EVENT_TYPE_MOVED:
-            file_path = event.dest_path  # type: ignore
-        elif event.event_type != EVENT_TYPE_MODIFIED:
+        if isinstance(event, (FileModifiedEvent, FileAttribEvent)):
+            return
+
+        if isinstance(event, FileSystemMovedEvent):
+            file_path = event.dest_path
+        else:
             file_path = event.src_path
 
-        if file_path:
-            path = Path(file_path).resolve()
-            if not path.is_relative_to(self.__namer_config.watch_dir):
-                logger.error('file should be in watch dir {}', path)
-                return
+        if not file_path:
+            return
 
-            relative_path = str(path.relative_to(self.__namer_config.watch_dir))
-            if not self.__namer_config.ignored_dir_regex.search(relative_path) and is_interesting_movie(path, self.__namer_config) and done_copying(path):
-                logger.info('watchdog process called for {}', relative_path)
+        if isinstance(file_path, bytes):
+            file_path = file_path.decode('UTF-8')
 
-                # Extra wait time in case other files are copies in as well.
-                if self.__namer_config.del_other_files:
-                    time.sleep(self.__namer_config.extra_sleep_time)
+        path = Path(file_path).resolve()
+        if not path.is_relative_to(self.__namer_config.watch_dir):
+            logger.error('file should be in watch dir {}', path)
+            return
 
-                if self.__namer_config.queue_limit > 0:
-                    while self.__command_queue.qsize() >= self.__namer_config.queue_limit:
-                        time.sleep(self.__namer_config.queue_sleep_time)
+        relative_path = str(path.relative_to(self.__namer_config.watch_dir))
 
-                self.prepare_file_for_processing(path)
+        if self.__namer_config.ignored_dir_regex.search(relative_path):
+            return
+
+        if not is_interesting_movie(path, self.__namer_config):
+            return
+
+        if not done_copying(path):
+            return
+
+        logger.info('watchdog process called for {}', relative_path)
+
+        # Extra wait time in case other files are copied in as well.
+        if self.__namer_config.del_other_files:
+            time.sleep(self.__namer_config.extra_sleep_time)
+
+        if self.__namer_config.queue_limit > 0:
+            while self.__command_queue.qsize() >= self.__namer_config.queue_limit:
+                time.sleep(self.__namer_config.queue_sleep_time)
+
+        self.prepare_file_for_processing(path)
 
     @logger.catch
     def prepare_file_for_processing(self, path: Path):
@@ -166,12 +182,19 @@ class MovieWatcher:
     """
 
     def enqueue_work(self, command: Command):
-        queue_items = list(self.__command_queue.queue)
-        items = list(map(lambda x: x.get_command_target(), filter(lambda i: i is not None, queue_items)))
-        if not self.__stopped and command.get_command_target() not in items or command is None:
-            self.__command_queue.put(command)
-        else:
+        if command is None:
+            raise ValueError('Command cannot be None')
+
+        if self.__stopped:
             raise RuntimeError('Command not added to work queue, server is stopping')
+
+        queue_items = list(self.__command_queue.queue)
+        items = [item.get_command_target() for item in queue_items if item is not None]
+
+        if command.get_command_target() in items:
+            return
+
+        self.__command_queue.put(command)
 
     def __processing_thread(self):
         while True:
@@ -236,7 +259,7 @@ class MovieWatcher:
             time.sleep(0.2)
             tries += 1
 
-        if not self.get_web_port:
+        if self.__namer_config.web and self.get_web_port() is None:
             raise RuntimeError('application did not get assigned a port within 4 seconds.')
 
         return self

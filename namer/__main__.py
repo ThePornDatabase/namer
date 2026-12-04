@@ -17,7 +17,6 @@ from datetime import timedelta
 from pathlib import Path
 
 from loguru import logger
-from requests_cache import CachedSession
 
 import namer.metadataapi
 import namer.namer
@@ -25,6 +24,7 @@ import namer.videohashes
 import namer.watchdog
 import namer.web
 from namer.configuration_utils import default_config
+from namer.http import Http
 from namer.models import db
 
 DESCRIPTION = (
@@ -65,7 +65,7 @@ def main():
     if config.use_requests_cache:
         cache_file = config.database_path / 'namer_cache'
         expire_time = timedelta(minutes=config.requests_cache_expire_minutes)
-        config.cache_session = CachedSession(str(cache_file), backend='sqlite', expire_after=expire_time, ignored_parameters=['Authorization'])
+        config.cache_session = Http.create_cache_session(str(cache_file), backend='sqlite', expire_after=expire_time, ignored_parameters=['Authorization'])
 
     if config.use_database:
         db_file = config.database_path / 'namer_database.sqlite'

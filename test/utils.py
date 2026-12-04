@@ -25,7 +25,7 @@ from test.web.parrot_webserver import ParrotWebServer
 
 
 def is_debugging():
-    return sys_gettrace() is not None
+    return sys_gettrace() is not None or os.getenv("RUNNER_DEBUG") == "1"
 
 
 class Wait:

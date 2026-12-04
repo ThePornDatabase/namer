@@ -234,7 +234,7 @@ def _read_failed_log_file(file: Path, file_size: int, file_update: float) -> Opt
     res: Optional[ComparisonResults] = None
     if file.is_file():
         data = gzip.decompress(file.read_bytes())
-        decoded = jsonpickle.decode(data)
+        decoded = jsonpickle.decode(data, keys=False)
         if decoded and isinstance(decoded, ComparisonResults):
             for item in decoded.results:
                 if not hasattr(item, 'phash_distance'):
