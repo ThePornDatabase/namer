@@ -101,6 +101,28 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             fmt1.format_field(format_spec='adsfadsf', value='fmt')
         self.assertTrue('Invalid format specifier' in str(error2.exception))
 
+    def test_jinja_default_for_empty_fields(self):
+        """Default filters should handle empty values without changing other filters."""
+        fmt = PartialFormatter(missing='')
+        template = "{performers:|default('UNKNOWN PERFORMER', true)}/{name}"
+
+        self.assertEqual(
+            fmt.format(template, performers=None, name='Scene'),
+            'UNKNOWN PERFORMER/Scene',
+        )
+        self.assertEqual(
+            fmt.format(template, performers='', name='Scene'),
+            'UNKNOWN PERFORMER/Scene',
+        )
+        self.assertEqual(
+            fmt.format(template, performers='Jane Doe', name='Scene'),
+            'Jane Doe/Scene',
+        )
+        self.assertEqual(fmt.format('{name}', name=None), '')
+        self.assertEqual(fmt.format('{name:|upper}', name=None), '')
+        self.assertEqual(fmt.format('{name:|upper}', name='Scene'), 'SCENE')
+        self.assertEqual(fmt.format('{name: 1p}', name=None), '')
+
     def test_config_verification(self):
         """
         Verify config verification.
