@@ -47,13 +47,13 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         """
         from namer.comparison_results import LookedUpFileInfo
 
-        filename = 'Unrecognized Scene.mp4'
+        filename = 'mystery.mp4'
         config = sample_config()
         parsed = parse_file_name(filename, config)
         self.assertIsNone(parsed.name)
         self.assertEqual(parsed.extension, 'mp4')
         self.assertEqual(parsed.source_file_name, filename)
-        self.assertEqual(parsed.source_file_stem, 'Unrecognized Scene')
+        self.assertEqual(parsed.source_file_stem, 'mystery')
 
         metadata = LookedUpFileInfo()
         metadata.name = 'Matched Scene Title'
@@ -62,7 +62,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         self.assertEqual(metadata.new_file_name('{name}', config), 'Matched Scene Title')
         self.assertEqual(
             metadata.new_file_name('{full_site}/{source_file_name}', config),
-            'Example Studio/Unrecognized Scene.mp4',
+            'Example Studio/mystery.mp4',
         )
 
     def test_source_filename_unchanged_when_parser_matches(self):
