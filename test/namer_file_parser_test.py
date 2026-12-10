@@ -40,6 +40,40 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         self.assertEqual(name.trans, False)
         self.assertEqual(name.extension, 'mp4')
 
+    def test_source_filename_available_when_parser_does_not_match(self):
+        """
+        Unparseable filenames may still match via perceptual hash.
+        Their original names must remain usable in output templates.
+        """
+        from namer.comparison_results import LookedUpFileInfo
+
+        filename = 'mystery.mp4'
+        config = sample_config()
+        parsed = parse_file_name(filename, config)
+        self.assertIsNone(parsed.name)
+        self.assertEqual(parsed.extension, 'mp4')
+        self.assertEqual(parsed.source_file_name, filename)
+        self.assertEqual(parsed.source_file_stem, 'mystery')
+
+        metadata = LookedUpFileInfo()
+        metadata.name = 'Matched Scene Title'
+        metadata.site = 'Example Studio'
+        metadata.original_parsed_filename = parsed
+        self.assertEqual(metadata.new_file_name('{name}', config), 'Matched Scene Title')
+        self.assertEqual(
+            metadata.new_file_name('{full_site}/{source_file_name}', config),
+            'Example Studio/mystery.mp4',
+        )
+
+    def test_source_filename_unchanged_when_parser_matches(self):
+        """Valid filename parsing still exposes the original filename."""
+        filename = 'EvilAngel.22.01.03.Carmela.Clutch.Fabulous.Anal.3-Way.XXX.mp4'
+        parsed = parse_file_name(filename, sample_config())
+        self.assertEqual(parsed.site, 'EvilAngel')
+        self.assertEqual(parsed.name, 'Carmela Clutch Fabulous Anal 3-Way')
+        self.assertEqual(parsed.source_file_name, filename)
+        self.assertEqual(parsed.source_file_stem, filename[:-4])
+
     def test_parse_file_name_interesting_site(self):
         """
         Test standard name parsing.
