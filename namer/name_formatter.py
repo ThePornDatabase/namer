@@ -62,7 +62,9 @@ class PartialFormatter(string.Formatter):
 
     def format_field(self, value, format_spec: str):
         if not value:
-            return self.missing
+            if not format_spec.startswith('|default('):
+                return self.missing
+            value = ''
 
         try:
             if self.__regex['s'].match(format_spec):
